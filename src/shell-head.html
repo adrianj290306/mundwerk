@@ -161,6 +161,68 @@ label.f{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
 .pills button[aria-pressed=true]{background:var(--terra);border-color:var(--terra);color:#1a0f0a;font-weight:700}
 .miss{font-size:13px;color:var(--mut);padding:8px 0;border-bottom:1px dashed var(--line)}
 .stamp.home{--c:var(--ink);border-style:solid}
+/* Quiz */
+input[type=text],input[type=date]{background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:10px 12px;font-size:16px;width:100%}
+.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{display:block;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);border-left:5px solid var(--terra);border-radius:14px;padding:14px 16px;margin-top:10px}
+.tile b{font-size:18px;display:block}
+.tile span{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.qcard{background:var(--ink);color:var(--bg);border-radius:18px;padding:24px 18px;text-align:center}
+.qcard .lab{font:12px var(--mono);letter-spacing:.08em;opacity:.6;margin-bottom:10px}
+.qcard .big{font-size:clamp(26px,8vw,38px);font-weight:700;line-height:1.15}
+.qcard .t{font:15px var(--mono);opacity:.7;margin-top:6px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:56px;padding:10px 14px;font-size:18px;font-weight:500}
+.opt small{display:block;font:13px var(--mono);color:var(--mut)}
+.opt.ok{border-color:var(--ok);background:#6fbf8e26}
+.opt.bad{border-color:var(--bad);background:#e2604f26}
+.opt:disabled{cursor:default;opacity:1}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid}
+.fb.ok{border-color:var(--ok);background:#6fbf8e1a}
+.fb.bad{border-color:var(--bad);background:#e2604f1a}
+.fb .a{font:14px var(--mono);color:var(--terra2)}
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:12px;font:13px var(--mono);color:var(--mut)}
+.timer{height:10px;background:var(--bg3);border-radius:5px;overflow:hidden;flex:1}
+.timer i{display:block;height:100%;background:var(--ok);transition:width .25s linear}
+.ampel{display:flex;gap:12px;justify-content:center;background:#05080f;border:1px solid var(--line);border-radius:40px;padding:12px 16px;width:max-content;margin:18px auto}
+.ampel i{width:46px;height:46px;border-radius:50%;background:#1e2738}
+.ampel i.r.on{background:var(--bad);box-shadow:0 0 22px var(--bad)}
+.ampel i.y.on{background:var(--gold);box-shadow:0 0 22px var(--gold)}
+.ampel i.g.on{background:var(--ok);box-shadow:0 0 22px var(--ok)}
+.wheel{font:700 clamp(28px,9vw,42px)/1.1 var(--sans);text-align:center;padding:24px 12px;border:3px double var(--terra);border-radius:18px;min-height:140px;display:grid;place-items:center;color:var(--terra2)}
+.wheel small{display:block;font:12px var(--mono);color:var(--mut);letter-spacing:.1em;margin-top:8px}
+.wheel.spin{animation:wob .1s infinite alternate}
+@keyframes wob{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@media (prefers-reduced-motion:reduce){.wheel.spin{animation:none}}
+.cd{font:700 44px/1 var(--mono);color:var(--terra2)}
+.miss2{margin:6px 0;padding:8px 0;border-bottom:1px dashed var(--line)}
+/* Spickzettel */
+.sheet{background:#fffdf8;color:#16120e;border-radius:8px;padding:18px;font-size:12px;line-height:1.35;margin-top:14px}
+.sheet h1{font-size:22px;color:#16120e}
+.sheet .sub{font:11px var(--mono);color:#6b5a4a;margin:2px 0 8px}
+.sheet h2{font-size:14px;margin:12px 0 4px;border-bottom:2px solid #d4673c;padding-bottom:2px}
+.sheet h3{font-size:12px;margin:8px 0 2px;color:#a13f17}
+.sheet table{width:100%;border-collapse:collapse}
+.sheet td{padding:2px 4px;border-bottom:1px solid #e6dccd;vertical-align:top}
+.sheet td.d{color:#6b5a4a;width:30%}
+.sheet td.o{font-weight:700}
+.sheet td.a{font-family:var(--mono);color:#8a3a17;font-size:11px}
+.sheet .tr{display:block;color:#6b5a4a}
+.sheet .blk{break-inside:avoid}
+.sheet ul{margin:2px 0;padding-left:16px}
+@media(min-width:600px){.sheet .cols{columns:2;column-gap:18px}}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff;color:#000;padding:0}
+  header.top,nav.tabs,.noprint,#toast,#modal{display:none!important}
+  main{max-width:none;padding:0}
+  .sheet{border-radius:0;padding:0;margin:0;font-size:8pt;line-height:1.25}
+  .sheet td{padding:1px 3px}
+  .sheet .tr{display:inline;font-size:7.5pt}
+  .sheet h2{margin:8px 0 3px}
+  .sheet h3{margin:5px 0 1px}
+  .sheet .cols{columns:2;column-gap:7mm}
+}
 @media(min-width:700px){#modal{align-items:center}#modal>div{border-radius:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
