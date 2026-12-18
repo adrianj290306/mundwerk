@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUNDWERK – Der Sprach-Reisepass</title>
+<meta name="claude:search" content="Offline-Vokabeltrainer für Reise-Grundwortschatz in den Hauptsprachen aller Länder der Welt, gestaltet als Sprach-Reisepass mit Stempeln pro Sprache und einer Weltkarte, die sich einfärbt. Man lernt Grußformeln, Zahlen, Stadion- und Notfallwörter mit Karteikarten nach dem Leitner-System, liest Kultur-Kärtchen und hört die Aussprache. Dunkles Design in Navy, Terrakotta und Creme, ähnlich einem Phrasebook oder Lernkarten-App.">
+<meta name="theme-color" content="#0e1726">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+  --bg:#0e1726;--bg2:#15213a;--bg3:#1e2e4c;--line:#2b3d60;
+  --ink:#f4e9d8;--mut:#a7b0c2;--terra:#d4673c;--terra2:#ef9467;
+  --bronze:#c98a4f;--silver:#cfd5de;--gold:#e8b84a;--ok:#6fbf8e;--bad:#e2604f;
+  --sans:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Space Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--terra2);outline-offset:2px}
+h1,h2,h3{line-height:1.1;margin:0}
+.mono{font-family:var(--mono)}
+main{max-width:760px;margin:0 auto;padding:16px}
+
+/* Kopf */
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top div{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;min-height:54px}
+.brand{font:700 18px/1 var(--mono);letter-spacing:.02em}
+.brand b{color:var(--terra)}
+.back{background:none;border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 12px}
+.sp{flex:1}
+
+/* Navigation */
+nav.tabs{position:fixed;inset:auto 0 0 0;z-index:6;background:var(--bg2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.tabs button{background:none;border:0;min-height:64px;display:grid;place-items:center;gap:2px;font-size:12px;color:var(--mut);padding:6px 0}
+nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav.tabs button[aria-current=page]{color:var(--terra2)}
+
+/* Pass-Cover */
+.cover{background:linear-gradient(160deg,#7a2f17,var(--terra) 55%,#e48a5c);color:#1a0f0a;border-radius:18px;padding:22px 20px;position:relative;overflow:hidden}
+.cover::after{content:"";position:absolute;inset:10px;border:1.5px solid #1a0f0a40;border-radius:12px;pointer-events:none}
+.cover small{font:700 12px/1 var(--mono);letter-spacing:.12em}
+.cover h1{font-size:clamp(32px,9vw,48px);font-weight:700;margin:8px 0 4px;letter-spacing:-.02em}
+.cover p{margin:0;font-weight:500}
+.cover .tally{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap;font:700 14px/1 var(--mono)}
+.cover .tally span{background:#1a0f0a22;padding:8px 10px;border-radius:8px}
+
+/* Stempel */
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px;margin:18px 0 8px}
+.stamp{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;border:3px double var(--c,var(--line));color:var(--c,var(--mut));background:none;padding:6px;transform:rotate(var(--r,0deg));position:relative;font-family:var(--mono)}
+.stamp b{display:block;font-size:22px;line-height:1}
+.stamp span{display:block;font-size:11px;line-height:1.2;margin-top:4px;font-family:var(--sans)}
+.stamp i{display:block;font-style:normal;font-size:10px;letter-spacing:.06em;margin-top:3px}
+.stamp.none{border-style:dashed;border-width:2px}
+.stamp.off{opacity:.45;border-style:dotted;border-width:2px;cursor:default}
+.stamp.bronze{--c:var(--bronze)}.stamp.silver{--c:var(--silver)}.stamp.gold{--c:var(--gold);box-shadow:0 0 0 4px #e8b84a22}
+.stamp.none{--c:var(--ink)}
+
+/* Allgemein */
+.sec{margin-top:26px}
+.sec>h2{font-size:22px;margin-bottom:10px}
+.hint{color:var(--mut);font-size:14px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.btn{background:var(--terra);color:#1a0f0a;border:0;border-radius:12px;min-height:48px;padding:0 18px;font-weight:700}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+input[type=search],select,textarea{background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:10px 12px;font-size:16px;width:100%}
+textarea{min-height:160px;font:13px/1.4 var(--mono)}
+label.f{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{background:none;border:0;border-radius:9px;min-height:42px;font-weight:500;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--bg3);color:var(--ink)}
+
+/* Länderliste */
+.cont{font:700 13px/1 var(--mono);color:var(--terra2);margin:20px 0 8px}
+.ctry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);border-left:5px solid var(--lc,var(--line));border-radius:12px;padding:10px 12px;margin-bottom:8px;min-height:60px}
+.iso{font:700 13px/1 var(--mono);width:38px;height:38px;border-radius:8px;display:grid;place-items:center;background:var(--bg3);flex:none}
+.ctry .nm{font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.chip{font:12px/1 var(--mono);padding:4px 6px;border-radius:6px;border:1px solid var(--c,var(--line));color:var(--c,var(--mut))}
+.chip.off{border-style:dashed;opacity:.6}
+
+/* Kultur */
+.culture{background:var(--ink);color:var(--bg);border-radius:14px;padding:16px 18px}
+.culture h3{font-size:17px;margin-bottom:8px}
+.culture ul{margin:0;padding-left:18px}
+.culture li{margin:6px 0}
+
+/* Wortliste */
+.cat{margin-top:22px}
+.cat h3{font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px}
+.cat h3 small{font:12px var(--mono);color:var(--mut)}
+.w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.w .de{font-size:13px;color:var(--mut)}
+.w .o{font-size:20px;font-weight:700;line-height:1.25}
+.w .t{font:13px var(--mono);color:var(--mut)}
+.w .a{font:14px var(--mono);color:var(--terra2)}
+.w .n{font-size:13px;color:var(--mut)}
+.trap{display:inline-block;background:#e2604f22;border:1px solid var(--bad);color:#ffb3a7;border-radius:8px;padding:4px 8px;font-size:13px;margin-top:4px}
+.chk{display:inline-block;background:#e8b84a1f;border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:2px 7px;font-size:12px;margin-top:4px}
+.say{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg3);display:grid;place-items:center}
+.say svg{width:20px;height:20px;fill:currentColor}
+.say:disabled{opacity:.3;cursor:not-allowed}
+.dots{display:flex;gap:3px;justify-content:flex-end;margin-top:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--terra2)}
+.bar{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--terra)}
+
+/* Karteikarte */
+.flash{min-height:300px;display:grid;place-items:center;text-align:center;background:var(--ink);color:var(--bg);border-radius:18px;padding:24px;border:0;width:100%}
+.flash .big{font-size:clamp(28px,8vw,40px);font-weight:700;line-height:1.15}
+.flash .t{font:15px var(--mono);opacity:.7;margin-top:6px}
+.flash .a{font:17px var(--mono);color:#a13f17;margin-top:10px}
+.flash .lab{font:12px var(--mono);letter-spacing:.08em;opacity:.6;margin-bottom:10px}
+.flash .tap{font-size:13px;opacity:.6;margin-top:16px}
+.flash hr{border:0;border-top:1px dashed #0e172640;width:60%;margin:16px auto}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.grade .no{background:var(--bad);color:#fff}
+.grade .yes{background:var(--ok);color:#0b1a10}
+.boxes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.boxes div{background:var(--bg3);border-radius:8px;padding:8px 4px;text-align:center;font:12px var(--mono);color:var(--mut)}
+.boxes b{display:block;font-size:20px;color:var(--ink)}
+
+/* Statistik */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{display:block;font:700 30px/1 var(--mono);color:var(--terra2)}
+.kpi span{font-size:13px;color:var(--mut)}
+.brow{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+
+/* Modal + Toast */
+#modal{position:fixed;inset:0;background:#05080fcc;z-index:20;display:none;align-items:flex-end;justify-content:center}
+#modal.open{display:flex}
+#modal>div{background:var(--bg2);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:760px;max-height:90vh;overflow:auto}
+#modal h3{font-size:20px;margin-bottom:10px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:500;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+.todo{border:1px dashed var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.todo h3{font-size:17px;margin-bottom:4px}
+/* Karte */
+[hidden]{display:none!important}
+.map{background:#0a1220;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px}
+.map svg{display:block;width:100%;height:auto;max-height:60vh;touch-action:manipulation}
+.map path{fill:#24365a;stroke:var(--bg);stroke-width:.35;vector-effect:non-scaling-stroke}
+.map path.x{fill:#1a2740}
+.map path[data-iso]{cursor:pointer}
+.map path.p{fill:#8a4a30}.map path.b{fill:var(--bronze)}.map path.s{fill:var(--silver)}.map path.g{fill:var(--gold)}.map path.h{fill:var(--ink)}
+.map path:hover{stroke:var(--terra2);stroke-width:1.2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.pills{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.pills button{flex:none;background:var(--bg2);border:1px solid var(--line);border-radius:999px;min-height:38px;padding:0 14px;font-size:14px;color:var(--mut)}
+.pills button[aria-pressed=true]{background:var(--terra);border-color:var(--terra);color:#1a0f0a;font-weight:700}
+.miss{font-size:13px;color:var(--mut);padding:8px 0;border-bottom:1px dashed var(--line)}
+.stamp.home{--c:var(--ink);border-style:solid}
+@media(min-width:700px){#modal{align-items:center}#modal>div{border-radius:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div id="head"><span class="brand">MUND<b>WERK</b></span></div></header>
+<main id="app"><p class="hint">MUNDWERK lädt …</p></main>
+<nav class="tabs" aria-label="Hauptnavigation"><div id="tabs"></div></nav>
+<div id="modal" role="dialog" aria-modal="true"><div id="mbody"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
