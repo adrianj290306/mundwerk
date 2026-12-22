@@ -412,6 +412,47 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
   .pp-meta{letter-spacing:.06em}
   .pp-flag{font-size:38px}
 }
+/* ---------- Merkliste, Tagebuch, Pass ---------- */
+.nmb{all:unset; cursor:pointer; text-decoration:inherit}
+.nmb:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+.dish-body{cursor:pointer}
+.rowmeta{font-size:12px; color:var(--gold); margin-left:8px; letter-spacing:.05em}
+.sheet{width:min(520px,calc(100vw - 24px)); max-height:88vh; overflow:auto; padding:22px; border:1.5px solid var(--ink); border-radius:3px; background:var(--paper2); color:var(--ink); box-shadow:6px 6px 0 var(--stamp)}
+.sheet::backdrop{background:rgba(27,42,58,.55)}
+.sheet h2{font-family:"Fraunces"; font-weight:600; font-size:26px; line-height:1.15; margin:4px 36px 6px 0; overflow-wrap:anywhere}
+.sheet .where{font-family:"Space Mono"; font-size:12px; color:var(--ink2); margin-right:36px}
+.sheet p{margin:0 0 16px; line-height:1.5; color:var(--ink2)}
+.sheet .x{position:absolute; right:12px; top:12px; width:40px; height:40px; border:0; background:none; color:var(--ink); font-size:20px; cursor:pointer}
+.sheet .row{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px}
+.sheet .row>*{text-decoration:none}
+.sheet [aria-pressed="true"].btn-ghost{background:var(--ink); color:var(--paper2)}
+.sheet label{display:block; font-weight:700; font-size:13px; margin-bottom:6px}
+.sheet textarea{width:100%; min-height:84px; padding:10px; font:16px/1.45 "Archivo",sans-serif; border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:2px}
+.stars{display:flex; margin:0 0 14px -8px}
+.stars button{width:44px; height:44px; border:0; background:none; font-size:28px; line-height:1; color:var(--line); cursor:pointer}
+.stars button.on{color:var(--gold)}
+.sheet button:focus-visible,.sheet a:focus-visible,.sheet textarea:focus-visible,.flags button:focus-visible,.diary button:focus-visible{outline:3px solid var(--gold); outline-offset:1px}
+.mypass{margin-top:44px}
+.mypass h3{font-family:"Fraunces"; font-weight:600; font-size:19px; margin:26px 0 10px}
+.conts{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px 22px}
+.conts div{font-size:14px; font-weight:600}
+.conts span{float:right; font-family:"Space Mono"; font-weight:400; font-size:12px; line-height:1.6}
+.flags{display:flex; flex-wrap:wrap; gap:4px}
+.flags button{font-size:28px; line-height:1; width:44px; height:44px; padding:0; border:0; background:none; cursor:pointer}
+.badges{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px}
+.badge{border:1.5px dashed var(--line); border-radius:3px; padding:10px 12px; font-size:13px; line-height:1.4; color:var(--ink2)}
+.badge b{display:block; font-size:14px}
+.badge.got{border:1.5px solid var(--stamp); background:var(--card); color:var(--ink)}
+.badge.got b{color:var(--stamp)}
+.diary{list-style:none; margin:0; padding:0}
+.diary button{all:unset; box-sizing:border-box; cursor:pointer; width:100%; padding:10px 0; border-bottom:1px dotted var(--line); font-size:14px; line-height:1.45}
+.diary .dt{font-family:"Space Mono"; font-size:12px; color:var(--ink2); margin-right:8px}
+.diary .st{color:var(--gold)}
+.diary i{display:block; color:var(--ink2)}
+.mypass,.save,.show-pass #board,.show-pass .searchrow,.show-pass .filterpanel,.show-pass .addpanel,.show-pass .pantrypanel{display:none}
+.show-pass .mypass,.show-pass .save{display:block}
+.mypass{margin-top:0}
+@media(max-width:620px){.vtab{flex:auto; font-size:14px; padding:9px 5px; gap:4px; white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -443,6 +484,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
     <div class="viewtabs" role="group" aria-label="Ansicht">
       <button class="vtab" id="vFood" aria-pressed="true">Gerichte <span class="vn" id="vFoodN"></span></button>
       <button class="vtab drinks" id="vDrinks" aria-pressed="false">Getr&auml;nke<span class="wide"> &amp; Cocktails</span> <span class="vn" id="vDrinksN"></span></button>
+      <button class="vtab" id="vPass" aria-pressed="false">Mein Pass</button>
     </div>
     <div class="searchrow">
       <input class="search" id="search" type="search" placeholder="Land oder Gericht suchen &hellip;" autocomplete="off">
@@ -451,6 +493,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
     <div class="filterpanel" id="filterPanel">
       <div class="togglerow">
         <label class="toggle"><input type="checkbox" id="hideCooked"> nur ungekochte</label>
+        <label class="toggle"><input type="checkbox" id="onlyWish"> &#9829; Merkliste</label>
         <label class="toggle"><input type="checkbox" id="onlyQuick"> nur &le;1&nbsp;Std</label>
         <label class="toggle"><input type="checkbox" id="onlyCookable"> &#129371; kochbar</label>
         <label class="toggle" id="onlyNewWrap" hidden><input type="checkbox" id="onlyNew"> neu dazu</label>
@@ -483,9 +526,17 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 
   <main id="board"><div class="empty">Pass wird aufgeschlagen &hellip;</div></main>
 
+  <section class="mypass" aria-labelledby="passH">
+    <div class="section-head"><h2 id="passH">Dein Pass</h2><span class="n" id="passN"></span></div>
+    <div class="conts" id="passConts"></div>
+    <h3>L&auml;nderstempel</h3><div class="flags" id="passFlags"></div>
+    <h3>Abzeichen</h3><div class="badges" id="passBadges"></div>
+    <h3>Kochtagebuch</h3><ul class="diary" id="passDiary"></ul>
+  </section>
+
   <section class="save" aria-labelledby="saveH">
     <h2 id="saveH">Fortschritt &amp; eigene Gerichte</h2>
-    <p>H&auml;kchen, Vorrat und eigene Gerichte speichert dieses Ger&auml;t automatisch. Eine Sicherung sch&uuml;tzt dich, falls das Handy baden geht, und bringt deinen Pass auf ein anderes Ger&auml;t. Beim Laden wird zusammengef&uuml;hrt, nichts &uuml;berschrieben.</p>
+    <p>H&auml;kchen, Merkliste, Tagebuch, Vorrat und eigene Gerichte speichert dieses Ger&auml;t automatisch. Eine Sicherung sch&uuml;tzt dich, falls das Handy baden geht, und bringt deinen Pass auf ein anderes Ger&auml;t. Beim Laden wird zusammengef&uuml;hrt, nichts &uuml;berschrieben.</p>
     <div class="addactions">
       <button class="btn-prim" id="bkSave">Sicherung speichern</button>
       <button class="btn-ghost" id="bkLoad">Sicherung laden</button>
@@ -506,6 +557,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 
 </div>
 
+<dialog class="sheet" id="sheet" aria-labelledby="shName"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -514,6 +566,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
    neue-gerichte.txt  alles, was dazukommt. Häkchen hängen am Namen, Reihenfolge egal. */
 const EDIT_URL = "https://github.com/adrianj290306/mundwerk/edit/main/docs/weltkueche/neue-gerichte.txt";
 let DATA = {}, PANTRY_ING = [], INGBYKEY = {}, INGMAP = {};
+let CORE = new Set();   // Kontinente aus dem Grundbestand
 let EXTRA = {lands:[], dishes:[], problems:[], clash:[]};
 const COOKED_KEY = "kueche_v1_cooked";
 const CUSTOM_KEY = "kueche_v1_custom";
@@ -521,13 +574,29 @@ const MINE = "Meine K\u00fcche";
 
 function loadJSON(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?def:v; }catch(e){ return def; } }
 function saveJSON(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }
-  catch(e){ toast("Speichern fehlgeschlagen. Mach unten eine Sicherung, sonst ist der Fortschritt beim Schließen weg."); } }
+  catch(e){ toast("Speichern fehlgeschlagen. Mach unter „Mein Pass“ eine Sicherung, sonst ist der Fortschritt beim Schließen weg."); } }
 let toastT;
 function toast(t){ const e=document.getElementById("toast"); e.textContent=t; e.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{e.hidden=true;},6000); }
 
 let cooked = new Set(loadJSON(COOKED_KEY, []));
 let customs = loadJSON(CUSTOM_KEY, []);   // [{id,country,flag,name,desc,min}]
 function saveCooked(){ saveJSON(COOKED_KEY, [...cooked]); }
+const LOG_KEY = "kueche_log_v1", WISH_KEY = "kueche_wish_v1";
+let log = loadJSON(LOG_KEY, {});                 // Tagebuch: {key:{d:"2026-01-31", s:Sterne, n:"Notiz"}}
+let wish = new Set(loadJSON(WISH_KEY, []));
+function saveLog(){ saveJSON(LOG_KEY, log); }
+function saveWish(){ saveJSON(WISH_KEY, [...wish]); }
+function today(){ const d=new Date(), p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function setLog(k,ch){ const e={...log[k],...ch}; for(const f in e) if(!e[f]) delete e[f]; if(Object.keys(e).length) log[k]=e; else delete log[k]; saveLog(); }
+// Einzige Stelle, die Häkchen setzt oder nimmt. Sterne und Notiz bleiben beim Zurücknehmen stehen.
+function toggleCooked(k){
+  if(cooked.has(k)){ cooked.delete(k); setLog(k,{d:null}); }
+  else{ cooked.add(k); setLog(k,{d:today()}); if(wish.delete(k)) saveWish(); }
+  saveCooked(); updateCount(); syncRows(k);
+}
+function rowMeta(k){ const e=log[k]||{}; return (wish.has(k)?"♥ ":"")+(e.s?"★".repeat(e.s):"")+(e.n?" ✎":""); }
+function syncRows(k){ document.querySelectorAll("#board .dish").forEach(r=>{ if(r.dataset.key!==k) return;
+  r.classList.toggle("cooked",cooked.has(k)); r.querySelector(".rowmeta").textContent=rowMeta(k); }); }
 function saveCustoms(){ saveJSON(CUSTOM_KEY, customs); }
 
 const PANTRY_KEY = "kueche_pantry_v1";
@@ -552,6 +621,7 @@ const TIME_OPTS=[["any","Egal"],["30","\u226430 Min"],["60","\u22641 Std"],["lon
 function timeOk(min){ return spinTime==="any" || (spinTime==="30"&&min<=30) || (spinTime==="60"&&min<=60) || (spinTime==="long"&&min>60); }
 let onlyCookable = false;
 let onlyNew = false;
+let onlyWish = false;
 let current = null;
 let view = "food";          // "food" | "drinks"
 let drinkFilter = "all";    // "all" | Kategorie-ID
@@ -661,9 +731,11 @@ function adoptCustoms(){
   const rest=customs.filter(c=>{
     const k="+"+norm(c.country)+"|"+norm(c.name); if(!pub.has(k)) return true;
     if(cooked.has("@"+c.id)){ cooked.delete("@"+c.id); cooked.add(k); }
+    if(wish.delete("@"+c.id)) wish.add(k);
+    if(log["@"+c.id]){ log[k]={...log["@"+c.id],...log[k]}; delete log["@"+c.id]; }
     return false;
   });
-  if(rest.length!==customs.length){ customs=rest; saveCooked(); saveCustoms(); MODEL=buildModel(); }
+  if(rest.length!==customs.length){ customs=rest; saveCooked(); saveCustoms(); saveWish(); saveLog(); MODEL=buildModel(); }
 }
 
 function updateCount(){
@@ -673,6 +745,7 @@ function updateCount(){
   document.getElementById("cookBar").style.width=(fd+dd?Math.max(fc+dc?1:0,100*(fc+dc)/(fd+dd)):0)+"%";
   document.getElementById("vFoodN").textContent=fc+"/"+fd;
   document.getElementById("vDrinksN").textContent=dc+"/"+dd;
+  renderPass();
 }
 const drinkChipsEl=document.getElementById("drinkChips");
 function renderDrinkChips(){
@@ -688,7 +761,15 @@ function renderDrinkChips(){
   r.onclick=()=>spinDrink(true);
   drinkChipsEl.appendChild(r);
 }
+function showPass(on){
+  document.body.classList.toggle("show-pass",on);
+  document.getElementById("vPass").setAttribute("aria-pressed",on);
+  if(on){ document.getElementById("vFood").setAttribute("aria-pressed",false); document.getElementById("vDrinks").setAttribute("aria-pressed",false);
+    scrollTo(0,scrollY+document.querySelector("header.hero").getBoundingClientRect().bottom); }
+}
+document.getElementById("vPass").onclick=()=>showPass(true);
 function setView(v){
+  showPass(false);
   view=v;
   document.getElementById("vFood").setAttribute("aria-pressed", v==="food");
   document.getElementById("vDrinks").setAttribute("aria-pressed", v==="drinks");
@@ -729,6 +810,7 @@ function updateBadge(){
   let n=0;
   if(hideCooked) n++;
   if(onlyNew) n++;
+  if(onlyWish) n++;
   if(view!=="drinks"){ if(onlyQuick) n++; if(onlyCookable) n++; if(filterCont!=="Alle") n++; }
   else if(drinkFilter!=="all") n++;
   document.getElementById("filterBadge").textContent = n ? String(n) : "";
@@ -736,6 +818,7 @@ function updateBadge(){
 
 // ---- search / toggle ----
 let searchT;
+document.getElementById("onlyWish").addEventListener("change", e=>{ onlyWish=e.target.checked; render(); });
 document.getElementById("search").addEventListener("input", e=>{ query=norm(e.target.value.trim()); clearTimeout(searchT); searchT=setTimeout(render,120); });
 document.getElementById("onlyNew").addEventListener("change", e=>{ onlyNew=e.target.checked; render(); });
 document.getElementById("hideCooked").addEventListener("change", e=>{ hideCooked=e.target.checked; render(); });
@@ -768,6 +851,7 @@ function render(){
         if(hideCooked && cooked.has(d.key)) return false;
         if(onlyCookable && !dCook(d)) return false;
         if(onlyNew && !d.isNew) return false;
+        if(onlyWish && !wish.has(d.key)) return false;
         return dishMatches(land,d);
       });
       if(vis.length===0) continue;
@@ -785,7 +869,7 @@ function render(){
   }
   if(shown===0){
     const e=document.createElement("div"); e.className="empty";
-    e.textContent = query ? (view==="drinks" ? 'Kein Drink gefunden. Anderes Land, anderer Durst?' : 'Nichts gefunden. Anderes Land, anderer Hunger?') : (view==="drinks" ? 'Keine Drinks f\u00fcr diesen Filter.' : 'Leer hier. F\u00fcg oben dein erstes Gericht hinzu.');
+    e.textContent = onlyWish && !query ? 'Hier ist nichts gemerkt. Tipp auf ein Gericht und dann auf „Merken“.' : query ? (view==="drinks" ? 'Kein Drink gefunden. Anderes Land, anderer Durst?' : 'Nichts gefunden. Anderes Land, anderer Hunger?') : (view==="drinks" ? 'Keine Drinks f\u00fcr diesen Filter.' : 'Leer hier. F\u00fcg oben dein erstes Gericht hinzu.');
     board.appendChild(e);
   }
   if(query){
@@ -806,6 +890,7 @@ function renderDrinks(){
   for(const c in MODEL) MODEL[c].forEach(l=>{ if(l.custom) return; l.dishes.forEach(d=>{
     if(!inView(d)) return;
     if(onlyNew && !d.isNew) return;
+    if(onlyWish && !wish.has(d.key)) return;
     if(hideCooked && cooked.has(d.key)) return;
     if(!dishMatches(l,d)) return;
     all.push({d,land:l});
@@ -826,18 +911,17 @@ function renderDrinks(){
   return n;
 }
 function drinkRow(d,land){
-  const row=document.createElement("div"); row.className="dish";
+  const row=document.createElement("div"); row.className="dish"; row.dataset.key=d.key;
   if(cooked.has(d.key)) row.classList.add("cooked");
-  row.innerHTML='<div class="dish-body"><div class="nm">'+esc(d.nm)+(d.isNew?'<span class="new-tag">neu</span>':'')+'</div>'+
+  row.innerHTML='<div class="dish-body"><div class="nm"><button class="nmb">'+esc(d.nm)+'</button>'+(d.isNew?'<span class="new-tag">neu</span>':'')+'</div>'+
     '<div class="ds">'+esc(d.ds)+'</div>'+
-    '<span class="tm">&#9201; '+fmtTime(d.min)+'</span><span class="orig">'+esc(land.flag)+' '+esc(land.name)+'</span></div>';
+    '<span class="tm">&#9201; '+fmtTime(d.min)+'</span><span class="rowmeta">'+rowMeta(d.key)+'</span><span class="orig">'+esc(land.flag)+' '+esc(land.name)+'</span></div>';
+  row.querySelector(".dish-body").onclick=()=>openSheet(d,land);
   const cb=document.createElement("button");
   cb.className="cookbtn"; cb.innerHTML="&#10003;"; cb.title="Als gemixt markieren";
   cb.setAttribute("aria-label",d.nm+" als gemixt markieren");
   cb.onclick=()=>{
-    if(cooked.has(d.key)){ cooked.delete(d.key); row.classList.remove("cooked"); }
-    else{ cooked.add(d.key); row.classList.add("cooked"); }
-    saveCooked(); updateCount();
+    toggleCooked(d.key);
   };
   row.appendChild(cb);
   return row;
@@ -857,20 +941,19 @@ function buildCard(cont, land, vis){
 
   const rows=[];
   function makeRow(d){
-    const row=document.createElement("div"); row.className="dish";
+    const row=document.createElement("div"); row.className="dish"; row.dataset.key=d.key;
     if(cooked.has(d.key)) row.classList.add("cooked");
-    row.innerHTML='<div class="dish-body"><div class="nm">'+esc(d.nm)+(d.isNew?'<span class="new-tag">neu</span>':'')+'</div>'+
+    row.innerHTML='<div class="dish-body"><div class="nm"><button class="nmb">'+esc(d.nm)+'</button>'+(d.isNew?'<span class="new-tag">neu</span>':'')+'</div>'+
       '<div class="ds">'+esc(d.ds)+'</div>'+
-      '<span class="tm">&#9201; '+fmtTime(d.min)+'</span>'+ingChipsHTML(d)+'</div>';
+      '<span class="tm">&#9201; '+fmtTime(d.min)+'</span><span class="rowmeta">'+rowMeta(d.key)+'</span>'+ingChipsHTML(d)+'</div>';
+    row.querySelector(".dish-body").onclick=()=>openSheet(d,land);
     const cb=document.createElement("button");
     cb.className="cookbtn"; cb.innerHTML="&#10003;";
     const verb = d.tier==="d" ? "gemixt" : "gekocht";
     cb.title="Als "+verb+" markieren";
     cb.setAttribute("aria-label",d.nm+" als "+verb+" markieren");
     cb.onclick=()=>{
-      if(cooked.has(d.key)){ cooked.delete(d.key); row.classList.remove("cooked"); }
-      else{ cooked.add(d.key); row.classList.add("cooked"); }
-      saveCooked(); updateCount();
+      toggleCooked(d.key);
     };
     row.appendChild(cb);
     if(d.cid){
@@ -878,9 +961,10 @@ function buildCard(cont, land, vis){
       del.className="delbtn"; del.innerHTML="&#10005;"; del.title="Eigenes Gericht l\u00f6schen";
       del.setAttribute("aria-label",d.nm+" l\u00f6schen");
       del.onclick=()=>{
+        if((cooked.has(d.key)||log[d.key])&&!confirm("„"+d.nm+"“ samt Häkchen und Notiz löschen?")) return;
         customs=customs.filter(c=>c.id!==d.cid);
-        cooked.delete(d.key);
-        saveCustoms(); saveCooked();
+        cooked.delete(d.key); wish.delete(d.key); delete log[d.key];
+        saveCustoms(); saveCooked(); saveWish(); saveLog();
         refresh();
       };
       row.appendChild(del);
@@ -955,8 +1039,7 @@ function renderDrinkPassport({d,land}){
   pp.classList.remove("stamped"); void pp.offsetWidth; pp.classList.add("stamped");
   document.getElementById("reshuf").onclick=()=>spinDrink(false);
   document.getElementById("ppMix").onclick=()=>{
-    if(cooked.has(d.key)) cooked.delete(d.key); else cooked.add(d.key);
-    saveCooked(); updateCount(); render(); renderDrinkPassport({d,land});
+    toggleCooked(d.key); renderDrinkPassport({d,land});
   };
 }
 const timeChipsEl=document.getElementById("timeChips");
@@ -1004,14 +1087,14 @@ function renderPassport(dish){
   html+='<div class="ppbtns">'+
     (cands.length>1?'<button class="reshuffle" id="reshuf">&#127922; anderes Gericht</button>':'')+
     '<button class="reshuffle" id="reland">&#9863; anderes Land</button>'+
-    '<button class="reshuffle" id="ppCook">'+(done?'&#10003; gekocht &ndash; zur&uuml;cknehmen':'&#10003; als gekocht abhaken')+'</button></div>';
+    '<button class="reshuffle" id="ppInfo">Rezept &amp; Notiz</button><button class="reshuffle" id="ppCook">'+(done?'&#10003; gekocht &ndash; zur&uuml;cknehmen':'&#10003; als gekocht abhaken')+'</button></div>';
   ppBody.innerHTML=html;
   pp.classList.remove("stamped"); void pp.offsetWidth; pp.classList.add("stamped");
   const rs=document.getElementById("reshuf"); if(rs) rs.onclick=()=>renderPassport(pickDish(foodCandidates(_land), dish.key));
   document.getElementById("reland").onclick=()=>spin();
+  document.getElementById("ppInfo").onclick=()=>openSheet(dish,_land);
   document.getElementById("ppCook").onclick=()=>{
-    if(cooked.has(dish.key)) cooked.delete(dish.key); else cooked.add(dish.key);
-    saveCooked(); updateCount(); render(); renderPassport(dish);
+    toggleCooked(dish.key); renderPassport(dish);
   };
 }
 document.getElementById("spin").addEventListener("click", spin);
@@ -1089,10 +1172,72 @@ function openPantry(open){ pantryPanel.classList.toggle("open",open); pantryTogg
 pantryToggle.onclick=()=>openPantry(!pantryPanel.classList.contains("open"));
 document.getElementById("onlyCookable").addEventListener("change", e=>{ onlyCookable=e.target.checked; render(); });
 
+// ---- Gericht-Blatt ----
+const sheet=document.getElementById("sheet");
+function openSheet(d,land){
+  const k=d.key, drink=d.tier==="d", q=encodeURIComponent(d.nm+" "+(land.custom?"":land.name+" ")+"Rezept");
+  const draw=()=>{
+    const e=log[k]||{}, done=cooked.has(k);
+    sheet.innerHTML='<button class="x" data-a="x" aria-label="Schließen">✕</button>'+
+      '<div class="where">'+esc(land.flag)+' '+esc(land.name)+' · '+fmtTime(d.min)+'</div><h2 id="shName">'+esc(d.nm)+'</h2><p>'+esc(d.ds)+'</p>'+
+      '<div class="row"><button class="btn-prim" data-a="cook">'+(done?'Zurücknehmen':drink?'✓ Gemixt':'✓ Gekocht')+'</button>'+
+      '<button class="btn-ghost" data-a="wish" aria-pressed="'+wish.has(k)+'">♥ '+(wish.has(k)?'Gemerkt':'Merken')+'</button></div>'+
+      '<div class="row"><a class="btn-ghost" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+q+'">Rezept suchen</a>'+
+      '<a class="btn-ghost" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query='+q+'">Video suchen</a></div>'+
+      (done&&e.d?'<p>'+(drink?'Gemixt':'Gekocht')+' am '+deDate(e.d)+'</p>':'')+
+      '<div class="stars" role="group" aria-label="Bewertung">'+[1,2,3,4,5].map(n=>'<button data-s="'+n+'" class="'+(n<=(e.s||0)?'on':'')+'" aria-label="'+n+(n===1?' Stern':' Sterne')+'" aria-pressed="'+(n===e.s)+'">★</button>').join('')+'</div>'+
+      '<label for="shNote">Notiz</label><textarea id="shNote" maxlength="1000" placeholder="Mehr Knoblauch. Immer mehr Knoblauch.">'+esc(e.n)+'</textarea>';
+    document.getElementById("shNote").oninput=ev=>{ setLog(k,{n:ev.target.value}); syncRows(k); };
+  };
+  sheet.onclick=ev=>{
+    if(ev.target===sheet){ const b=sheet.getBoundingClientRect(); if(ev.clientX<b.left||ev.clientX>b.right||ev.clientY<b.top||ev.clientY>b.bottom) sheet.close(); return; }
+    const b=ev.target.closest("button"); if(!b) return;
+    if(b.dataset.a==="x") return sheet.close();
+    if(b.dataset.a==="cook") toggleCooked(k);
+    if(b.dataset.a==="wish"){ if(!wish.delete(k)) wish.add(k); saveWish(); }
+    if(b.dataset.s) setLog(k,{s:(log[k]||{}).s===+b.dataset.s?0:+b.dataset.s});
+    const sel=b.dataset.s?'[data-s="'+b.dataset.s+'"]':'[data-a="'+b.dataset.a+'"]';
+    syncRows(k); draw(); sheet.querySelector(sel).focus();
+  };
+  sheet.onclose=()=>{ renderPass(); keepStorage(); };
+  draw(); sheet.showModal();
+}
+function deDate(d){ return d.split("-").reverse().join("."); }
+
+// ---- Dein Pass ----
+function renderPass(){
+  const byKey=new Map(), got=[]; let lands=0,n=0,slow=0,drinks=0,cHit=0,html="";
+  for(const c in MODEL){
+    let v=0;
+    MODEL[c].forEach(l=>{
+      let hit=0;
+      l.dishes.forEach(d=>{ byKey.set(d.key,{d,l}); if(!cooked.has(d.key)) return; n++; if(d.tier==="d") drinks++; else{ hit++; if(d.min>QUICK_MAX) slow++; } });
+      if(hit&&c!==MINE){ v++; got.push({l,hit}); }
+    });
+    if(c===MINE) continue;
+    lands+=MODEL[c].length; if(v&&CORE.has(c)) cHit++;
+    html+='<div>'+esc(c)+'<span>'+v+'/'+MODEL[c].length+'</span><div class="bar" aria-hidden="true"><i style="width:'+100*v/MODEL[c].length+'%"></i></div></div>';
+  }
+  const $=id=>document.getElementById(id);
+  $("passConts").innerHTML=html; $("passN").textContent=got.length+" / "+lands+" LÄNDER";
+  $("passFlags").innerHTML=got.length?"":"Noch leer. Hak dein erstes Gericht ab, dann klebt hier eine Flagge.";
+  got.forEach(({l,hit})=>{ const b=document.createElement("button"); b.textContent=l.flag; b.title=l.name+": "+hit; b.setAttribute("aria-label",l.name+", "+hit+" gekocht, anzeigen");
+    b.onclick=()=>{ $("search").value=l.name; query=norm(l.name); setView("food"); document.querySelector(".controls").scrollIntoView({behavior:"smooth"}); }; $("passFlags").appendChild(b); });
+  const rated=Object.values(log).filter(e=>e.s).length;
+  $("passBadges").innerHTML=[["Erster Stempel","1 Gericht oder Drink",n,1],["Stammkoch","25 abgehakt",n,25],["Herdlegende","100 abgehakt",n,100],["Weltenbummler","10 Länder bekocht",got.length,10],
+    ["Vielflieger","50 Länder bekocht",got.length,50],["Fünf Kontinente","Überall einmal gekocht",cHit,CORE.size||5],["Viel Geduld","10 Gerichte über 1 Std",slow,10],["Barkeeper","10 Drinks gemixt",drinks,10],["Kritiker","10 Bewertungen",rated,10]]
+    .map(([t,x,v,m])=>'<div class="badge'+(v>=m?' got':'')+'"><b>'+t+'</b>'+x+'<br>'+(v>=m?'✓ geschafft':v+' / '+m)+'</div>').join("");
+  const di=Object.entries(log).filter(([k,e])=>byKey.has(k)&&(e.d||e.s||e.n)).sort((a,b)=>(b[1].d||"").localeCompare(a[1].d||"")).slice(0,30);
+  $("passDiary").innerHTML=di.length?"":"<li>Noch keine Einträge. Gekochte Gerichte landen hier mit Datum, Sternen und Notiz.</li>";
+  di.forEach(([k,e])=>{ const {d,l}=byKey.get(k), li=document.createElement("li"), b=document.createElement("button");
+    b.innerHTML='<span class="dt">'+(e.d?deDate(e.d):"offen")+'</span>'+esc(l.flag)+' <b>'+esc(d.nm)+'</b> <span class="st">'+"★".repeat(e.s||0)+'</span>'+(e.n?'<i>'+esc(e.n)+'</i>':'');
+    b.onclick=()=>openSheet(d,l); li.appendChild(b); $("passDiary").appendChild(li); });
+}
+
 // ---- Sicherung ----
 function keepStorage(){ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }
 async function saveBackup(){
-  const body=JSON.stringify({app:"weltkueche",v:1,datum:new Date().toISOString(),cooked:[...cooked],customs,owned:[...owned]});
+  const body=JSON.stringify({app:"weltkueche",v:1,datum:new Date().toISOString(),cooked:[...cooked],customs,owned:[...owned],wish:[...wish],log});
   const name="weltkueche-"+new Date().toISOString().slice(0,10)+".json";
   const file=new File([body],name,{type:"application/json"});
   if(matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({files:[file]})){
@@ -1114,7 +1259,13 @@ async function loadBackup(file){
   });
   b.cooked.forEach(k=>{ if(str(k)) cooked.add(k); });
   b.owned.forEach(k=>{ if(INGMAP[k]) owned.add(k); });
-  saveCustoms(); saveCooked(); saveOwned();
+  if(Array.isArray(b.wish)) b.wish.forEach(k=>{ if(str(k)&&!cooked.has(k)) wish.add(k); });
+  if(b.log&&typeof b.log==="object") for(const [k,e] of Object.entries(b.log)){
+    if(!e||typeof e!=="object") continue;
+    const c={}; if(/^\d{4}-\d\d-\d\d$/.test(e.d)) c.d=e.d; if([1,2,3,4,5].includes(e.s)) c.s=e.s; if(str(e.n)) c.n=e.n.slice(0,1000);
+    const m={...c,...log[k]}; if(Object.keys(m).length) log[k]=m;
+  }
+  saveCustoms(); saveCooked(); saveOwned(); saveWish(); saveLog();
   MODEL=buildModel(); adoptCustoms(); refresh();
   if(pantryPanel.classList.contains("open")) renderPantry();
   toast("Sicherung geladen, "+Math.max(0,cooked.size-before)+" neue Häkchen.");
@@ -1166,12 +1317,14 @@ function announceNew(){
   const n=keys.filter(k=>!old.has(k)).length;
   if(seen&&n) toast(n===1?"1 neues Gericht im Pass. Filter „neu dazu“ zeigt es dir.":n+" neue Gerichte im Pass. Filter „neu dazu“ zeigt sie dir.");
   if(!seen||n) saveJSON(SEEN_KEY,keys);
+  const bad=EXTRA.problems.length+EXTRA.clash.length;
+  if(bad) toast((n&&seen?n+" neu, aber ":"")+bad+(bad===1?" Zeile":" Zeilen")+" in neue-gerichte.txt übersprungen. Details unter „Mein Pass“.");
 }
 async function start(){
   const extra=loadExtra().catch(()=>{});
   try{
     const r=await fetch("gerichte.json",{cache:"no-cache"}); if(!r.ok) throw new Error(r.status);
-    const j=await r.json(); DATA=j.kontinente; PANTRY_ING=j.vorrat;
+    const j=await r.json(); DATA=j.kontinente; CORE=new Set(Object.keys(DATA)); PANTRY_ING=j.vorrat;
   }catch(e){
     board.innerHTML='<div class="empty">Die Gerichte konnten nicht geladen werden.<button class="jump" onclick="location.reload()">Nochmal versuchen</button></div>';
     return;

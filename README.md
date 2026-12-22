@@ -19,4 +19,4 @@ Eigene Web-App im selben Repo: Gerichte und Drinks aus aller Welt. Kein Build n�
 - `gerichte.json` – Grundbestand. Häkchen hängen an der Position: Texte ändern ist ok, Zeilen einfügen, löschen oder umsortieren nicht.
 - `index.html` – App, `sw.js` – Offline-Betrieb (Netz zuerst)
 
-Häkchen, Vorrat und eigene Gerichte liegen im Browser (localStorage). Umzug auf ein anderes Gerät: „Sicherung speichern“ / „Sicherung laden“.
+Häkchen, Merkliste, Tagebuch, Vorrat und eigene Gerichte liegen im Browser (localStorage). Umzug auf ein anderes Gerät: „Sicherung speichern“ / „Sicherung laden“.
