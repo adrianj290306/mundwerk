@@ -1,0 +1,18 @@
+# WELTKÜCHE: neue Gerichte
+#
+# Eine Zeile = ein Gericht. Einfach unten anhängen, "Commit changes", fertig.
+# Nach ein, zwei Minuten ist es in der App. Zeilen mit # werden ignoriert.
+#
+#   Land | Gericht | Kurzbeschreibung | Minuten
+#   Deutschland | Tote Oma | Grützwurst mit Sauerkraut und Kartoffeln | 30
+#
+# Getränke bekommen hinten noch die Art dazu
+# (gin, rum, vodka, agave, whisky, brandy, spritz, wine, other, na = alkoholfrei):
+#   Italien | Hugo | Prosecco, Holunder, Minze | 5 | spritz
+#
+# Land oder Küche gibt es noch nicht? Vorher einmal anlegen:
+#   + Omas Küche | 👵 | OMA | Weitere Küchen
+#
+# Häkchen hängen am Namen: Wer ein Gericht umbenennt, muss es neu abhaken.
+# ---------------------------------------------------------------------------
+
